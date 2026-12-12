@@ -1,2 +1,55 @@
-# devtoolbox-mcp
-DevToolbox MCP — an MCP server that gives AI assistants everyday developer utilities: JSON, JWT, hashing, UUIDs, cron expressions, regex, colors, diffs and more. Built in public, one roadmap day at a time.
+# DevToolbox MCP
+
+An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs and more.
+
+Every tool runs locally and offline. No API keys, no network calls, no telemetry.
+
+> **Status:** Day 1 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+
+## Tools
+
+| Tool | Description |
+| --- | --- |
+| `uuid_generate` | Generate 1–100 random version-4 UUIDs |
+| `hash_text` | Hash text with MD5, SHA-1, SHA-256 or SHA-512 (hex digest) |
+
+More tools land daily — JSON, encoding, JWT, cron, regex, colors and beyond.
+
+## Quick start
+
+Requires Node.js 18 or newer.
+
+```bash
+git clone https://github.com/Hassaan2835/devtoolbox-mcp.git
+cd devtoolbox-mcp
+npm install
+npm run build
+npm start
+```
+
+The server speaks MCP over stdio, so it is meant to be launched by an MCP client rather than run interactively.
+
+### Claude Desktop
+
+Add this to your `claude_desktop_config.json`, adjusting the path to where you cloned the repo:
+
+```json
+{
+  "mcpServers": {
+    "devtoolbox": {
+      "command": "node",
+      "args": ["/path/to/devtoolbox-mcp/dist/index.js"]
+    }
+  }
+}
+```
+
+Restart Claude Desktop and ask it to generate a UUID or hash some text.
+
+## Roadmap
+
+The full 30-day plan lives in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## License
+
+[MIT](LICENSE)
