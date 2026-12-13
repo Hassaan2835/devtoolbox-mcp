@@ -4,6 +4,12 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { generateUuids } from "./tools/uuid.js";
 import { hashText } from "./tools/hash.js";
+import {
+  JsonParseError,
+  formatJson,
+  minifyJson,
+  validateJson,
+} from "./tools/json.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -47,6 +53,109 @@ server.registerTool(
   async ({ text, algorithm }) => ({
     content: [{ type: "text" as const, text: hashText(text, algorithm) }],
   }),
+);
+
+function jsonError(error: unknown) {
+  const text =
+    error instanceof JsonParseError
+      ? error.describe()
+      : `Invalid JSON: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+server.registerTool(
+  "json_format",
+  {
+    title: "Format JSON",
+    description:
+      "Pretty-print JSON text with configurable indentation, optionally sorting object keys alphabetically.",
+    inputSchema: {
+      json: z.string().describe("The JSON text to format."),
+      indent: z
+        .number()
+        .int()
+        .min(0)
+        .max(8)
+        .default(2)
+        .describe("Spaces per indentation level (0-8)."),
+      sortKeys: z
+        .boolean()
+        .default(false)
+        .describe("Sort object keys alphabetically at every level."),
+    },
+  },
+  async ({ json, indent, sortKeys }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: formatJson(json, { indent, sortKeys }) },
+        ],
+      };
+    } catch (error) {
+      return jsonError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "json_validate",
+  {
+    title: "Validate JSON",
+    description:
+      "Check whether text is valid JSON. Reports the top-level type and size when valid, or the error with line and column when not.",
+    inputSchema: {
+      json: z.string().describe("The JSON text to validate."),
+    },
+  },
+  async ({ json }) => {
+    const result = validateJson(json);
+    if (!result.valid) {
+      const where =
+        result.line !== null && result.line !== undefined
+          ? ` at line ${result.line}, column ${result.column}`
+          : "";
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: `Invalid JSON${where}: ${result.error}`,
+          },
+        ],
+      };
+    }
+    const size =
+      result.size !== undefined
+        ? result.type === "array"
+          ? `, ${result.size} item(s)`
+          : `, ${result.size} key(s)`
+        : "";
+    return {
+      content: [
+        {
+          type: "text" as const,
+          text: `Valid JSON: top-level ${result.type}${size}, ${result.length} character(s).`,
+        },
+      ],
+    };
+  },
+);
+
+server.registerTool(
+  "json_minify",
+  {
+    title: "Minify JSON",
+    description: "Remove all insignificant whitespace from JSON text.",
+    inputSchema: {
+      json: z.string().describe("The JSON text to minify."),
+    },
+  },
+  async ({ json }) => {
+    try {
+      return { content: [{ type: "text" as const, text: minifyJson(json) }] };
+    } catch (error) {
+      return jsonError(error);
+    }
+  },
 );
 
 async function main(): Promise<void> {

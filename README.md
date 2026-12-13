@@ -4,7 +4,7 @@ An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the ev
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 1 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 2 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -12,8 +12,11 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | --- | --- |
 | `uuid_generate` | Generate 1–100 random version-4 UUIDs |
 | `hash_text` | Hash text with MD5, SHA-1, SHA-256 or SHA-512 (hex digest) |
+| `json_format` | Pretty-print JSON, with configurable indent and optional key sorting |
+| `json_validate` | Validate JSON; reports top-level type/size or the error with line and column |
+| `json_minify` | Remove all insignificant whitespace from JSON |
 
-More tools land daily — JSON, encoding, JWT, cron, regex, colors and beyond.
+More tools land daily — encoding, JWT, cron, regex, colors and beyond.
 
 ## Quick start
 

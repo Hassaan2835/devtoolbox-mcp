@@ -3,7 +3,7 @@
 DevToolbox MCP is built in public over 30 days — one meaningful step per day.
 
 - [x] Day 1 — Project setup, MCP server skeleton, first tools (UUID, hash)
-- [ ] Day 2 — JSON tools (format, validate, minify)
+- [x] Day 2 — JSON tools (format, validate, minify)
 - [ ] Day 3 — Encoding tools (Base64, URL encode/decode)
 - [ ] Day 4 — JWT decode and inspect
 - [ ] Day 5 — Date and time conversion tools
