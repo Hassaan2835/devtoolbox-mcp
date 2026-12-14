@@ -10,6 +10,13 @@ import {
   minifyJson,
   validateJson,
 } from "./tools/json.js";
+import {
+  EncodingError,
+  decodeBase64,
+  decodeUrl,
+  encodeBase64,
+  encodeUrl,
+} from "./tools/encoding.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -154,6 +161,117 @@ server.registerTool(
       return { content: [{ type: "text" as const, text: minifyJson(json) }] };
     } catch (error) {
       return jsonError(error);
+    }
+  },
+);
+
+function encodingError(error: unknown) {
+  const text =
+    error instanceof EncodingError
+      ? error.message
+      : `Encoding error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+server.registerTool(
+  "base64_encode",
+  {
+    title: "Base64 encode",
+    description:
+      "Encode UTF-8 text as Base64. Optionally use the URL-safe alphabet without padding.",
+    inputSchema: {
+      text: z.string().describe("The text to encode."),
+      urlSafe: z
+        .boolean()
+        .default(false)
+        .describe(
+          "Use '-' and '_' instead of '+' and '/', and omit '=' padding.",
+        ),
+    },
+  },
+  async ({ text, urlSafe }) => ({
+    content: [{ type: "text" as const, text: encodeBase64(text, { urlSafe }) }],
+  }),
+);
+
+server.registerTool(
+  "base64_decode",
+  {
+    title: "Base64 decode",
+    description:
+      "Decode Base64 (standard or URL-safe, with or without padding) back to UTF-8 text.",
+    inputSchema: {
+      text: z.string().describe("The Base64 text to decode."),
+    },
+  },
+  async ({ text }) => {
+    try {
+      return { content: [{ type: "text" as const, text: decodeBase64(text) }] };
+    } catch (error) {
+      return encodingError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "url_encode",
+  {
+    title: "URL encode",
+    description:
+      "Percent-encode text for a URL. By default encodes a single URI component (including '/', '?', '&' and '='); set component to false to encode a whole URI while keeping its structure.",
+    inputSchema: {
+      text: z.string().describe("The text to encode."),
+      component: z
+        .boolean()
+        .default(true)
+        .describe(
+          "Encode as a URI component (true) or as a whole URI (false).",
+        ),
+    },
+  },
+  async ({ text, component }) => {
+    try {
+      return {
+        content: [{ type: "text" as const, text: encodeUrl(text, { component }) }],
+      };
+    } catch (error) {
+      return encodingError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "url_decode",
+  {
+    title: "URL decode",
+    description:
+      "Decode percent-encoded URL text. Optionally treat '+' as a space, as in form-encoded query strings.",
+    inputSchema: {
+      text: z.string().describe("The percent-encoded text to decode."),
+      component: z
+        .boolean()
+        .default(true)
+        .describe(
+          "Decode as a URI component (true) or as a whole URI (false, leaving escapes for reserved characters untouched).",
+        ),
+      plusAsSpace: z
+        .boolean()
+        .default(false)
+        .describe("Treat '+' as a space (form-encoded query strings)."),
+    },
+  },
+  async ({ text, component, plusAsSpace }) => {
+    try {
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: decodeUrl(text, { component, plusAsSpace }),
+          },
+        ],
+      };
+    } catch (error) {
+      return encodingError(error);
     }
   },
 );
