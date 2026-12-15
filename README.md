@@ -4,7 +4,7 @@ An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the ev
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 3 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 4 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -19,8 +19,10 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | `base64_decode` | Decode Base64 (standard or URL-safe) back to UTF-8 text |
 | `url_encode` | Percent-encode text for a URL (component or whole URI) |
 | `url_decode` | Decode percent-encoded URL text (optional `+` as space) |
+| `jwt_decode` | Decode a JWT header, payload and signature (no verification) |
+| `jwt_inspect` | Inspect a JWT: claim times, expiry status and warnings (alg `none`, expired, no `exp`, long-lived) |
 
-More tools land daily — JWT, cron, regex, colors and beyond.
+More tools land daily — date/time, cron, regex, colors and beyond.
 
 ## Quick start
 

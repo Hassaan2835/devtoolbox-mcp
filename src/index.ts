@@ -17,6 +17,13 @@ import {
   encodeBase64,
   encodeUrl,
 } from "./tools/encoding.js";
+import {
+  JwtError,
+  decodeJwt,
+  formatDecodedJwt,
+  formatJwtInspection,
+  inspectJwt,
+} from "./tools/jwt.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -272,6 +279,58 @@ server.registerTool(
       };
     } catch (error) {
       return encodingError(error);
+    }
+  },
+);
+
+function jwtError(error: unknown) {
+  const text =
+    error instanceof JwtError
+      ? error.message
+      : `JWT error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+server.registerTool(
+  "jwt_decode",
+  {
+    title: "Decode JWT",
+    description:
+      "Decode a JSON Web Token into its header, payload and signature segment. Decoding only: the signature is NOT verified, so the claims must not be trusted without verification. An optional 'Bearer ' prefix is accepted.",
+    inputSchema: {
+      token: z.string().describe("The JWT to decode (header.payload.signature)."),
+    },
+  },
+  async ({ token }) => {
+    try {
+      return {
+        content: [{ type: "text" as const, text: formatDecodedJwt(decodeJwt(token)) }],
+      };
+    } catch (error) {
+      return jwtError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "jwt_inspect",
+  {
+    title: "Inspect JWT",
+    description:
+      "Decode a JWT and inspect it: explains the standard claims (iss, sub, aud, iat, nbf, exp) with human-readable times and warns about problems such as an expired token, alg 'none', a missing expiry or an unusually long lifetime. The signature is NOT verified.",
+    inputSchema: {
+      token: z.string().describe("The JWT to inspect (header.payload.signature)."),
+    },
+  },
+  async ({ token }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: formatJwtInspection(inspectJwt(token)) },
+        ],
+      };
+    } catch (error) {
+      return jwtError(error);
     }
   },
 );
