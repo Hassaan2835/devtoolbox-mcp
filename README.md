@@ -4,7 +4,7 @@ An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the ev
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 4 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 5 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -21,8 +21,12 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | `url_decode` | Decode percent-encoded URL text (optional `+` as space) |
 | `jwt_decode` | Decode a JWT header, payload and signature (no verification) |
 | `jwt_inspect` | Inspect a JWT: claim times, expiry status and warnings (alg `none`, expired, no `exp`, long-lived) |
+| `date_now` | Current time as Unix seconds/milliseconds, ISO 8601, RFC 2822 and in a chosen timezone |
+| `timestamp_convert` | Convert Unix timestamps (seconds/ms/µs auto-detected) and ISO dates between formats and timezones |
+| `date_add` | Add/subtract seconds to years from a date (calendar-aware months/years) |
+| `date_diff` | Difference between two dates as a breakdown plus totals |
 
-More tools land daily — date/time, cron, regex, colors and beyond.
+More tools land daily — cron, regex, colors and beyond.
 
 ## Quick start
 

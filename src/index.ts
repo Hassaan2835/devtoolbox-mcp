@@ -24,6 +24,15 @@ import {
   formatJwtInspection,
   inspectJwt,
 } from "./tools/jwt.js";
+import {
+  DateTimeError,
+  addToDate,
+  convertDate,
+  diffDates,
+  formatConvertedDate,
+  formatDateDifference,
+  nowInZone,
+} from "./tools/datetime.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -331,6 +340,128 @@ server.registerTool(
       };
     } catch (error) {
       return jwtError(error);
+    }
+  },
+);
+
+function dateTimeError(error: unknown) {
+  const text =
+    error instanceof DateTimeError
+      ? error.message
+      : `Date/time error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+const timeZoneSchema = z
+  .string()
+  .default("UTC")
+  .describe(
+    'IANA timezone for display, and for reading date-times that carry no timezone, e.g. "Asia/Karachi".',
+  );
+
+server.registerTool(
+  "date_now",
+  {
+    title: "Current date and time",
+    description:
+      "Get the current date and time as Unix seconds/milliseconds, ISO 8601 (UTC), RFC 2822, and in a chosen timezone.",
+    inputSchema: {
+      timeZone: timeZoneSchema,
+    },
+  },
+  async ({ timeZone }) => {
+    try {
+      return {
+        content: [{ type: "text" as const, text: formatConvertedDate(nowInZone(timeZone)) }],
+      };
+    } catch (error) {
+      return dateTimeError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "timestamp_convert",
+  {
+    title: "Convert timestamp or date",
+    description:
+      "Convert between Unix timestamps (seconds, milliseconds or microseconds, detected by magnitude) and human-readable dates. Accepts ISO 8601 date-times; a date-time without a timezone is read in the given timezone (UTC by default).",
+    inputSchema: {
+      value: z
+        .string()
+        .describe(
+          'A Unix timestamp such as "1765872600", or a date such as "2026-12-16T10:10:00Z".',
+        ),
+      timeZone: timeZoneSchema,
+    },
+  },
+  async ({ value, timeZone }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: formatConvertedDate(convertDate(value, { timeZone })) },
+        ],
+      };
+    } catch (error) {
+      return dateTimeError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "date_add",
+  {
+    title: "Add to a date",
+    description:
+      "Add or subtract seconds, minutes, hours, days, weeks, months or years from a timestamp or date. Months and years use calendar arithmetic, clamping to the end of shorter months.",
+    inputSchema: {
+      value: z.string().describe("The starting Unix timestamp or date string."),
+      amount: z
+        .number()
+        .describe("How much to add; negative values subtract. Months/years must be whole numbers."),
+      unit: z
+        .enum(["seconds", "minutes", "hours", "days", "weeks", "months", "years"])
+        .describe("The unit of the amount."),
+      timeZone: timeZoneSchema,
+    },
+  },
+  async ({ value, amount, unit, timeZone }) => {
+    try {
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: formatConvertedDate(addToDate(value, amount, unit, { timeZone })),
+          },
+        ],
+      };
+    } catch (error) {
+      return dateTimeError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "date_diff",
+  {
+    title: "Difference between dates",
+    description:
+      "Calculate the difference between two Unix timestamps or date strings, as a days/hours/minutes/seconds breakdown plus totals.",
+    inputSchema: {
+      start: z.string().describe("The start Unix timestamp or date string."),
+      end: z.string().describe("The end Unix timestamp or date string."),
+      timeZone: timeZoneSchema,
+    },
+  },
+  async ({ start, end, timeZone }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: formatDateDifference(diffDates(start, end, { timeZone })) },
+        ],
+      };
+    } catch (error) {
+      return dateTimeError(error);
     }
   },
 );
