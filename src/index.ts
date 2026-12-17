@@ -33,6 +33,13 @@ import {
   formatDateDifference,
   nowInZone,
 } from "./tools/datetime.js";
+import {
+  CronError,
+  explainCron,
+  formatCronExplanation,
+  formatCronNextRuns,
+  nextCronRuns,
+} from "./tools/cron.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -462,6 +469,85 @@ server.registerTool(
       };
     } catch (error) {
       return dateTimeError(error);
+    }
+  },
+);
+
+function cronError(error: unknown) {
+  const text =
+    error instanceof CronError
+      ? error.message
+      : `Cron error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+const cronExpressionSchema = z
+  .string()
+  .describe(
+    'A 5-field cron expression (minute hour day-of-month month day-of-week), e.g. "10 10 * * MON-FRI", or an alias such as "@daily". Month (JAN-DEC) and weekday (SUN-SAT) names, lists, ranges and steps are supported.',
+  );
+
+server.registerTool(
+  "cron_explain",
+  {
+    title: "Explain cron expression",
+    description:
+      "Explain a cron expression in plain English, field by field, and warn about schedules that can never run (such as 31 February).",
+    inputSchema: {
+      expression: cronExpressionSchema,
+    },
+  },
+  async ({ expression }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: formatCronExplanation(explainCron(expression)) },
+        ],
+      };
+    } catch (error) {
+      return cronError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "cron_next",
+  {
+    title: "Next cron runs",
+    description:
+      "Compute the next run times of a cron expression, in a chosen timezone. Optionally start from a given timestamp or date instead of now.",
+    inputSchema: {
+      expression: cronExpressionSchema,
+      count: z
+        .number()
+        .int()
+        .min(1)
+        .max(50)
+        .default(5)
+        .describe("How many upcoming runs to list (1-50)."),
+      from: z
+        .string()
+        .optional()
+        .describe(
+          'Start after this Unix timestamp or ISO date instead of now, e.g. "2026-12-17T10:10:00Z".',
+        ),
+      timeZone: timeZoneSchema,
+    },
+  },
+  async ({ expression, count, from, timeZone }) => {
+    try {
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: formatCronNextRuns(
+              nextCronRuns(expression, { count, from, timeZone }),
+            ),
+          },
+        ],
+      };
+    } catch (error) {
+      return cronError(error);
     }
   },
 );
