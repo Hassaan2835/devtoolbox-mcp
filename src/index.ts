@@ -40,6 +40,13 @@ import {
   formatCronNextRuns,
   nextCronRuns,
 } from "./tools/cron.js";
+import {
+  RegexError,
+  formatRegexReplace,
+  formatRegexTest,
+  replaceRegex,
+  testRegex,
+} from "./tools/regex.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -548,6 +555,94 @@ server.registerTool(
       };
     } catch (error) {
       return cronError(error);
+    }
+  },
+);
+
+function regexError(error: unknown) {
+  const text =
+    error instanceof RegexError
+      ? error.message
+      : `Regex error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+const regexPatternSchema = z
+  .string()
+  .describe(
+    'A JavaScript regular expression pattern without slashes, e.g. "\\b\\w+@\\w+\\.\\w+\\b" or "(?<year>\\d{4})-(?<month>\\d{2})".',
+  );
+const regexFlagsSchema = z
+  .string()
+  .default("")
+  .describe(
+    'Any of i (ignore case), m (multiline anchors), s (dot matches newlines), u (Unicode). Matching is always global, so g is not needed.',
+  );
+
+server.registerTool(
+  "regex_test",
+  {
+    title: "Test regular expression",
+    description:
+      "Test a JavaScript regular expression against text. Reports every match with its index and numbered/named capture groups, or that there were no matches.",
+    inputSchema: {
+      pattern: regexPatternSchema,
+      text: z.string().describe("The text to search."),
+      flags: regexFlagsSchema,
+      maxMatches: z
+        .number()
+        .int()
+        .min(1)
+        .max(1000)
+        .default(100)
+        .describe("Maximum matches to report (1-1000)."),
+    },
+  },
+  async ({ pattern, text, flags, maxMatches }) => {
+    try {
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: formatRegexTest(testRegex(pattern, text, { flags, maxMatches })),
+          },
+        ],
+      };
+    } catch (error) {
+      return regexError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "regex_replace",
+  {
+    title: "Replace with regular expression",
+    description:
+      "Replace every match of a JavaScript regular expression in text. The replacement may use $1, $& (whole match), $<name> and $$ (literal $). Reports how many replacements were made.",
+    inputSchema: {
+      pattern: regexPatternSchema,
+      text: z.string().describe("The text to search and replace in."),
+      replacement: z
+        .string()
+        .describe('Replacement text, e.g. "$<month>/$<year>" or "[$&]".'),
+      flags: regexFlagsSchema,
+    },
+  },
+  async ({ pattern, text, replacement, flags }) => {
+    try {
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: formatRegexReplace(
+              replaceRegex(pattern, text, replacement, { flags }),
+            ),
+          },
+        ],
+      };
+    } catch (error) {
+      return regexError(error);
     }
   },
 );

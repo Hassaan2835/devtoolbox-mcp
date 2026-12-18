@@ -8,7 +8,7 @@ DevToolbox MCP is built in public over 30 days — one meaningful step per day.
 - [x] Day 4 — JWT decode and inspect
 - [x] Day 5 — Date and time conversion tools
 - [x] Day 6 — Cron expression explainer and next runs
-- [ ] Day 7 — Regex tester
+- [x] Day 7 — Regex tester
 - [ ] Day 8 — Color conversion tools (hex, RGB, HSL)
 - [ ] Day 9 — Text tools (slugify, case conversion, word count)
 - [ ] Day 10 — Text diff tool

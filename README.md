@@ -4,7 +4,7 @@ An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the ev
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 6 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 7 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -27,8 +27,10 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | `date_diff` | Difference between two dates as a breakdown plus totals |
 | `cron_explain` | Explain a cron expression in plain English, field by field (aliases, names, steps; warns if it can never run) |
 | `cron_next` | Next run times of a cron expression in a chosen timezone |
+| `regex_test` | Test a regex against text: every match with index and capture groups |
+| `regex_replace` | Replace every regex match, with `$1` / `$<name>` references |
 
-More tools land daily — regex, colors and beyond.
+More tools land daily — colors, text tools and beyond.
 
 ## Quick start
 
