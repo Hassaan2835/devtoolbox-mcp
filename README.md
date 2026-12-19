@@ -4,7 +4,7 @@ An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the ev
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 7 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 8 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -29,8 +29,10 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | `cron_next` | Next run times of a cron expression in a chosen timezone |
 | `regex_test` | Test a regex against text: every match with index and capture groups |
 | `regex_replace` | Replace every regex match, with `$1` / `$<name>` references |
+| `color_convert` | Convert a color between hex, RGB and HSL (alpha and basic CSS names supported) |
+| `color_palette` | Complementary, analogous and triadic partners plus shade/tint ramps for a base color |
 
-More tools land daily — colors, text tools and beyond.
+More tools land daily — text tools and beyond.
 
 ## Quick start
 

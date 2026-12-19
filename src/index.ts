@@ -47,6 +47,13 @@ import {
   replaceRegex,
   testRegex,
 } from "./tools/regex.js";
+import {
+  ColorError,
+  buildPalette,
+  convertColor,
+  formatColorPalette,
+  formatConvertedColor,
+} from "./tools/color.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -643,6 +650,76 @@ server.registerTool(
       };
     } catch (error) {
       return regexError(error);
+    }
+  },
+);
+
+function colorError(error: unknown) {
+  const text =
+    error instanceof ColorError
+      ? error.message
+      : `Color error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+const colorSchema = z
+  .string()
+  .describe(
+    'A color as hex ("#ff5733", "#f53", "#ff573380"), rgb(255, 87, 51), rgba(255, 87, 51, 0.5), hsl(11, 100%, 60%), hsla(11, 100%, 60%, 50%), or a basic CSS color name such as "teal".',
+  );
+
+server.registerTool(
+  "color_convert",
+  {
+    title: "Convert color",
+    description:
+      "Convert a color between hex, RGB and HSL. Accepts any of those notations (with optional alpha) or a basic CSS color name, and reports all three forms.",
+    inputSchema: {
+      color: colorSchema,
+    },
+  },
+  async ({ color }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: formatConvertedColor(convertColor(color)) },
+        ],
+      };
+    } catch (error) {
+      return colorError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "color_palette",
+  {
+    title: "Color palette",
+    description:
+      "Build a palette from a base color: complementary, analogous and triadic partners, plus shade (toward black) and tint (toward white) ramps as hex values.",
+    inputSchema: {
+      color: colorSchema,
+      steps: z
+        .number()
+        .int()
+        .min(1)
+        .max(10)
+        .default(5)
+        .describe("How many shades and tints to generate (1-10)."),
+    },
+  },
+  async ({ color, steps }) => {
+    try {
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: formatColorPalette(buildPalette(color, { steps })),
+          },
+        ],
+      };
+    } catch (error) {
+      return colorError(error);
     }
   },
 );
