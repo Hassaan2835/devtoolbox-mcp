@@ -54,6 +54,14 @@ import {
   formatColorPalette,
   formatConvertedColor,
 } from "./tools/color.js";
+import {
+  CASE_TARGETS,
+  TextError,
+  convertCase,
+  countText,
+  formatTextCounts,
+  slugify,
+} from "./tools/text.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -722,6 +730,99 @@ server.registerTool(
       return colorError(error);
     }
   },
+);
+
+function textError(error: unknown) {
+  const text =
+    error instanceof TextError
+      ? error.message
+      : `Text error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+server.registerTool(
+  "text_slugify",
+  {
+    title: "Slugify text",
+    description:
+      'Turn a title into a URL slug: accents are folded away ("Café déjà vu" becomes "cafe-deja-vu"), "&" becomes "and", and punctuation runs become one separator.',
+    inputSchema: {
+      text: z.string().describe('The title to slugify, e.g. "Hello, World!".'),
+      separator: z
+        .enum(["-", "_"])
+        .default("-")
+        .describe('Join words with "-" (default) or "_".'),
+      lowercase: z
+        .boolean()
+        .default(true)
+        .describe("Lowercase the slug."),
+      maxLength: z
+        .number()
+        .int()
+        .min(1)
+        .optional()
+        .describe(
+          "Truncate to at most this many characters, at a word boundary when possible.",
+        ),
+    },
+  },
+  async ({ text, separator, lowercase, maxLength }) => {
+    try {
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: slugify(text, { separator, lowercase, maxLength }),
+          },
+        ],
+      };
+    } catch (error) {
+      return textError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "text_convert_case",
+  {
+    title: "Convert text case",
+    description:
+      "Convert text between naming cases: camel, pascal, snake, kebab, constant, title, sentence, lower, upper, dot and path. The input may already be in any case; camelCase humps and acronyms are understood.",
+    inputSchema: {
+      text: z
+        .string()
+        .describe(
+          'The text to convert, e.g. "parseHTTPResponse" or "parse http response".',
+        ),
+      target: z
+        .enum(CASE_TARGETS)
+        .describe("The case to convert to."),
+    },
+  },
+  async ({ text, target }) => {
+    try {
+      return {
+        content: [{ type: "text" as const, text: convertCase(text, target) }],
+      };
+    } catch (error) {
+      return textError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "text_word_count",
+  {
+    title: "Count words in text",
+    description:
+      "Count words, unique words, characters (with and without spaces), UTF-8 bytes, sentences, paragraphs and lines, plus average word length, longest word and estimated reading time.",
+    inputSchema: {
+      text: z.string().describe("The text to count."),
+    },
+  },
+  async ({ text }) => ({
+    content: [{ type: "text" as const, text: formatTextCounts(countText(text)) }],
+  }),
 );
 
 async function main(): Promise<void> {
