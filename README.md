@@ -4,7 +4,7 @@ An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the ev
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 9 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 10 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -34,8 +34,9 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | `text_slugify` | Turn a title into a URL slug (accents folded, optional separator/length limit) |
 | `text_convert_case` | Convert between camel, Pascal, snake, kebab, CONSTANT, Title, sentence, dot and path case |
 | `text_word_count` | Words, unique words, characters, sentences, paragraphs and estimated reading time |
+| `text_diff` | Line-by-line unified diff of two texts, with added/removed counts and ignore-case/whitespace options |
 
-More tools land daily — a text diff tool is next.
+More tools land daily — number tools are next.
 
 ## Quick start
 

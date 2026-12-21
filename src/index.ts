@@ -62,6 +62,7 @@ import {
   formatTextCounts,
   slugify,
 } from "./tools/text.js";
+import { DiffError, diffText, formatDiff } from "./tools/diff.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -823,6 +824,72 @@ server.registerTool(
   async ({ text }) => ({
     content: [{ type: "text" as const, text: formatTextCounts(countText(text)) }],
   }),
+);
+
+function diffError(error: unknown) {
+  const text =
+    error instanceof DiffError
+      ? error.message
+      : `Diff error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+server.registerTool(
+  "text_diff",
+  {
+    title: "Diff two texts",
+    description:
+      "Compare two texts line by line and return a unified diff (like git diff) with added/removed line counts. Optionally ignore letter case or whitespace-only differences, and choose how many unchanged context lines surround each change.",
+    inputSchema: {
+      original: z.string().describe("The original text."),
+      changed: z.string().describe("The changed text to compare against the original."),
+      contextLines: z
+        .number()
+        .int()
+        .min(0)
+        .max(20)
+        .default(3)
+        .describe("Unchanged lines shown around each change (0-20)."),
+      ignoreCase: z
+        .boolean()
+        .default(false)
+        .describe("Treat lines differing only in letter case as equal."),
+      ignoreWhitespace: z
+        .boolean()
+        .default(false)
+        .describe("Treat lines differing only in whitespace as equal."),
+      originalLabel: z
+        .string()
+        .default("original")
+        .describe('Label for the original text in the diff header, e.g. "a/config.txt".'),
+      changedLabel: z
+        .string()
+        .default("changed")
+        .describe('Label for the changed text in the diff header, e.g. "b/config.txt".'),
+    },
+  },
+  async ({ original, changed, contextLines, ignoreCase, ignoreWhitespace, originalLabel, changedLabel }) => {
+    try {
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: formatDiff(
+              diffText(original, changed, {
+                contextLines,
+                ignoreCase,
+                ignoreWhitespace,
+                originalLabel,
+                changedLabel,
+              }),
+            ),
+          },
+        ],
+      };
+    } catch (error) {
+      return diffError(error);
+    }
+  },
 );
 
 async function main(): Promise<void> {
