@@ -63,6 +63,15 @@ import {
   slugify,
 } from "./tools/text.js";
 import { DiffError, diffText, formatDiff } from "./tools/diff.js";
+import {
+  NumberError,
+  convertBase,
+  formatBaseConversion,
+  formatBytes,
+  formatFormattedBytes,
+  formatParsedBytes,
+  parseBytes,
+} from "./tools/number.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -888,6 +897,88 @@ server.registerTool(
       };
     } catch (error) {
       return diffError(error);
+    }
+  },
+);
+
+function numberError(error: unknown) {
+  const text =
+    error instanceof NumberError
+      ? error.message
+      : `Number error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+server.registerTool(
+  "number_convert_base",
+  {
+    title: "Convert number base",
+    description:
+      "Convert an integer between bases 2-36 (binary, octal, decimal, hexadecimal and beyond), exact for arbitrarily large integers. Accepts 0b/0o/0x prefixes and underscores, and reports the common bases alongside the requested one.",
+    inputSchema: {
+      value: z.string().describe('The integer to convert, e.g. "255", "0xff" or "11111111".'),
+      fromBase: z.number().int().min(2).max(36).default(10).describe("Base of the input value (2-36)."),
+      toBase: z.number().int().min(2).max(36).default(16).describe("Base to convert to (2-36)."),
+      uppercase: z.boolean().default(false).describe("Render letter digits in uppercase."),
+    },
+  },
+  async ({ value, fromBase, toBase, uppercase }) => {
+    try {
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: formatBaseConversion(convertBase(value, { fromBase, toBase, uppercase })),
+          },
+        ],
+      };
+    } catch (error) {
+      return numberError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "number_format_bytes",
+  {
+    title: "Format byte size",
+    description:
+      "Format a byte count as a human-readable size in both decimal SI units (KB = 1000 bytes) and binary IEC units (KiB = 1024 bytes).",
+    inputSchema: {
+      bytes: z.number().min(0).describe("The byte count, e.g. 1536000."),
+      precision: z.number().int().min(0).max(6).default(2).describe("Decimal places to show (0-6)."),
+    },
+  },
+  async ({ bytes, precision }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: formatFormattedBytes(formatBytes(bytes, { precision })) },
+        ],
+      };
+    } catch (error) {
+      return numberError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "number_parse_bytes",
+  {
+    title: "Parse byte size",
+    description:
+      'Parse a human-readable size such as "1.5 GiB", "500 MB" or "2K" into an exact byte count. KB/MB are decimal (1000-based); KiB/MiB and bare K/M are binary (1024-based).',
+    inputSchema: {
+      size: z.string().describe('The size to parse, e.g. "1.5 GiB".'),
+    },
+  },
+  async ({ size }) => {
+    try {
+      return {
+        content: [{ type: "text" as const, text: formatParsedBytes(parseBytes(size)) }],
+      };
+    } catch (error) {
+      return numberError(error);
     }
   },
 );

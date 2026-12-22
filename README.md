@@ -1,10 +1,10 @@
 # DevToolbox MCP
 
-An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs and more.
+An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs, number tools and more.
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 10 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 11 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -35,8 +35,11 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | `text_convert_case` | Convert between camel, Pascal, snake, kebab, CONSTANT, Title, sentence, dot and path case |
 | `text_word_count` | Words, unique words, characters, sentences, paragraphs and estimated reading time |
 | `text_diff` | Line-by-line unified diff of two texts, with added/removed counts and ignore-case/whitespace options |
+| `number_convert_base` | Convert integers between bases 2–36 (exact for huge integers, `0x`/`0b` prefixes accepted) |
+| `number_format_bytes` | Format a byte count as a human-readable size, in both decimal (KB) and binary (KiB) units |
+| `number_parse_bytes` | Parse a human-readable size like `1.5 GiB` or `500 MB` back into an exact byte count |
 
-More tools land daily — number tools are next.
+More tools land daily — a password generator is next.
 
 ## Quick start
 
