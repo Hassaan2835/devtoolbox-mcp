@@ -72,6 +72,13 @@ import {
   formatParsedBytes,
   parseBytes,
 } from "./tools/number.js";
+import {
+  PasswordError,
+  checkPasswordStrength,
+  formatGeneratedPasswords,
+  formatPasswordStrength,
+  generatePasswords,
+} from "./tools/password.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -979,6 +986,62 @@ server.registerTool(
       };
     } catch (error) {
       return numberError(error);
+    }
+  },
+);
+
+function passwordError(error: unknown) {
+  const text =
+    error instanceof PasswordError
+      ? error.message
+      : `Password error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+server.registerTool(
+  "password_generate",
+  {
+    title: "Generate passwords",
+    description:
+      "Generate cryptographically secure random passwords. Each enabled character class appears at least once; ambiguous characters (I, l, 1, O, 0) can be excluded. Reports the entropy per password.",
+    inputSchema: {
+      length: z.number().int().min(4).max(128).default(16).describe("Password length (4-128)."),
+      count: z.number().int().min(1).max(20).default(1).describe("How many passwords to generate (1-20)."),
+      lowercase: z.boolean().default(true).describe("Include lowercase letters."),
+      uppercase: z.boolean().default(true).describe("Include uppercase letters."),
+      digits: z.boolean().default(true).describe("Include digits."),
+      symbols: z.boolean().default(true).describe("Include symbols."),
+      excludeAmbiguous: z.boolean().default(false).describe("Exclude look-alike characters: I, l, 1, O, 0."),
+    },
+  },
+  async (options) => {
+    try {
+      return {
+        content: [{ type: "text" as const, text: formatGeneratedPasswords(generatePasswords(options)) }],
+      };
+    } catch (error) {
+      return passwordError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "password_strength",
+  {
+    title: "Check password strength",
+    description:
+      "Estimate a password's strength locally: entropy in bits, a 0-4 score, an offline crack-time estimate, and warnings for common passwords, sequences, repeats and keyboard walks. The password is never echoed back.",
+    inputSchema: {
+      password: z.string().describe("The password to check."),
+    },
+  },
+  async ({ password }) => {
+    try {
+      return {
+        content: [{ type: "text" as const, text: formatPasswordStrength(checkPasswordStrength(password)) }],
+      };
+    } catch (error) {
+      return passwordError(error);
     }
   },
 );

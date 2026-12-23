@@ -13,7 +13,7 @@ DevToolbox MCP is built in public over 30 days — one meaningful step per day.
 - [x] Day 9 — Text tools (slugify, case conversion, word count)
 - [x] Day 10 — Text diff tool
 - [x] Day 11 — Number tools (base conversion, byte formatting)
-- [ ] Day 12 — Password generator and strength checker
+- [x] Day 12 — Password generator and strength checker
 - [ ] Day 13 — QR code generator (SVG output)
 - [ ] Day 14 — Markdown table generator
 - [ ] Day 15 — HTTP status code reference
