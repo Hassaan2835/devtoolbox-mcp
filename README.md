@@ -1,10 +1,10 @@
 # DevToolbox MCP
 
-An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs, number tools, password tools and more.
+An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs, number tools, password tools, QR codes and more.
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 12 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 13 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -40,8 +40,9 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | `number_parse_bytes` | Parse a human-readable size like `1.5 GiB` or `500 MB` back into an exact byte count |
 | `password_generate` | Generate cryptographically secure passwords (class/length options, entropy reported) |
 | `password_strength` | Check password strength: entropy, 0–4 score, crack-time estimate and warnings |
+| `qr_generate` | Generate a QR code for text or a URL as a standalone SVG (error correction, margin, size and colors configurable) |
 
-More tools land daily — a QR code generator is next.
+More tools land daily — a Markdown table generator is next.
 
 ## Quick start
 

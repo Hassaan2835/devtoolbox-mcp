@@ -79,6 +79,11 @@ import {
   formatPasswordStrength,
   generatePasswords,
 } from "./tools/password.js";
+import {
+  QrCodeError,
+  formatQrCodeSummary,
+  generateQrCode,
+} from "./tools/qrcode.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -1042,6 +1047,65 @@ server.registerTool(
       };
     } catch (error) {
       return passwordError(error);
+    }
+  },
+);
+
+function qrCodeError(error: unknown) {
+  const text =
+    error instanceof QrCodeError
+      ? error.message
+      : `QR code error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+server.registerTool(
+  "qr_generate",
+  {
+    title: "Generate QR code",
+    description:
+      "Generate a QR code for text or a URL and return it as a standalone SVG (save it to a .svg file or embed it in a page). Error correction L/M/Q/H trades capacity for damage tolerance (about 7%/15%/25%/30%).",
+    inputSchema: {
+      text: z.string().describe('The text or URL to encode, e.g. "https://example.com".'),
+      errorCorrectionLevel: z
+        .enum(["L", "M", "Q", "H"])
+        .default("M")
+        .describe("Error correction level: L (most capacity) to H (most damage tolerance)."),
+      margin: z
+        .number()
+        .int()
+        .min(0)
+        .max(10)
+        .default(4)
+        .describe("Quiet-zone width around the code, in modules (0-10)."),
+      width: z
+        .number()
+        .int()
+        .min(64)
+        .max(2048)
+        .default(512)
+        .describe("Rendered width/height of the SVG in pixels (64-2048)."),
+      darkColor: z
+        .string()
+        .default("#000000")
+        .describe('Dark module hex color, e.g. "#000000".'),
+      lightColor: z
+        .string()
+        .default("#ffffff")
+        .describe('Light module hex color, e.g. "#ffffff".'),
+    },
+  },
+  async (options) => {
+    try {
+      const result = await generateQrCode(options.text, options);
+      return {
+        content: [
+          { type: "text" as const, text: formatQrCodeSummary(result) },
+          { type: "text" as const, text: result.svg },
+        ],
+      };
+    } catch (error) {
+      return qrCodeError(error);
     }
   },
 );
