@@ -1,10 +1,10 @@
 # DevToolbox MCP
 
-An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs, number tools, password tools, QR codes and more.
+An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs, number tools, password tools, QR codes, Markdown tables and more.
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 13 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 14 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -41,8 +41,10 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | `password_generate` | Generate cryptographically secure passwords (class/length options, entropy reported) |
 | `password_strength` | Check password strength: entropy, 0–4 score, crack-time estimate and warnings |
 | `qr_generate` | Generate a QR code for text or a URL as a standalone SVG (error correction, margin, size and colors configurable) |
+| `markdown_table` | Generate a GitHub-flavoured Markdown table from headers and rows (per-column alignment, pipes/newlines escaped) |
+| `markdown_table_from_csv` | Convert pasted CSV/TSV/semicolon/pipe-delimited text into a Markdown table (quoted fields handled) |
 
-More tools land daily — a Markdown table generator is next.
+More tools land daily — an HTTP status code reference is next.
 
 ## Quick start
 

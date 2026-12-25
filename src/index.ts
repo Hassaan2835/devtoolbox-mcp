@@ -84,6 +84,13 @@ import {
   formatQrCodeSummary,
   generateQrCode,
 } from "./tools/qrcode.js";
+import {
+  MarkdownError,
+  TABLE_ALIGNMENTS,
+  formatMarkdownTableSummary,
+  generateMarkdownTable,
+  markdownTableFromDelimited,
+} from "./tools/markdown.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -1106,6 +1113,107 @@ server.registerTool(
       };
     } catch (error) {
       return qrCodeError(error);
+    }
+  },
+);
+
+function markdownError(error: unknown) {
+  const text =
+    error instanceof MarkdownError
+      ? error.message
+      : `Markdown error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+const alignmentsSchema = z
+  .array(z.enum(TABLE_ALIGNMENTS))
+  .default([])
+  .describe(
+    'Per-column alignment, e.g. ["left", "right"] for a name and a price column. Missing entries default to none.',
+  );
+const padSchema = z
+  .boolean()
+  .default(true)
+  .describe("Pad cells so the raw Markdown columns line up.");
+
+server.registerTool(
+  "markdown_table",
+  {
+    title: "Generate Markdown table",
+    description:
+      "Generate a GitHub-flavoured Markdown table from headers and rows, with optional per-column alignment (left, center, right). Pipes and line breaks inside cells are escaped automatically.",
+    inputSchema: {
+      headers: z
+        .array(z.string())
+        .min(1)
+        .describe('Column headers, e.g. ["Name", "Price"].'),
+      rows: z
+        .array(z.array(z.string()))
+        .default([])
+        .describe(
+          'Data rows, one array of cell strings per row, e.g. [["Widget", "9.99"]]. Short rows are padded with empty cells.',
+        ),
+      alignments: alignmentsSchema,
+      pad: padSchema,
+    },
+  },
+  async ({ headers, rows, alignments, pad }) => {
+    try {
+      const result = generateMarkdownTable(headers, rows, { alignments, pad });
+      return {
+        content: [
+          { type: "text" as const, text: formatMarkdownTableSummary(result) },
+          { type: "text" as const, text: result.markdown },
+        ],
+      };
+    } catch (error) {
+      return markdownError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "markdown_table_from_csv",
+  {
+    title: "Markdown table from CSV",
+    description:
+      "Convert pasted CSV, TSV, semicolon or pipe-delimited text into a GitHub-flavoured Markdown table. Quoted fields containing commas or line breaks are handled; the delimiter is auto-detected by default.",
+    inputSchema: {
+      text: z
+        .string()
+        .describe(
+          'Delimited text with one row per line, e.g. "Name,Price\\nWidget,9.99".',
+        ),
+      delimiter: z
+        .enum(["auto", "comma", "tab", "semicolon", "pipe"])
+        .default("auto")
+        .describe("Delimiter to split on; auto detects it from the first line."),
+      hasHeader: z
+        .boolean()
+        .default(true)
+        .describe(
+          "Treat the first row as headers; when false, Column 1, Column 2, ... are generated.",
+        ),
+      alignments: alignmentsSchema,
+      pad: padSchema,
+    },
+  },
+  async ({ text, delimiter, hasHeader, alignments, pad }) => {
+    try {
+      const result = markdownTableFromDelimited(text, {
+        delimiter,
+        hasHeader,
+        alignments,
+        pad,
+      });
+      return {
+        content: [
+          { type: "text" as const, text: formatMarkdownTableSummary(result) },
+          { type: "text" as const, text: result.markdown },
+        ],
+      };
+    } catch (error) {
+      return markdownError(error);
     }
   },
 );
