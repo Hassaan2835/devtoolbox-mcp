@@ -1,10 +1,10 @@
 # DevToolbox MCP
 
-An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs, number tools, password tools, QR codes, Markdown tables and more.
+An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs, number tools, password tools, QR codes, Markdown tables, an HTTP status code reference and more.
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 14 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 15 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -43,8 +43,10 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | `qr_generate` | Generate a QR code for text or a URL as a standalone SVG (error correction, margin, size and colors configurable) |
 | `markdown_table` | Generate a GitHub-flavoured Markdown table from headers and rows (per-column alignment, pipes/newlines escaped) |
 | `markdown_table_from_csv` | Convert pasted CSV/TSV/semicolon/pipe-delimited text into a Markdown table (quoted fields handled) |
+| `http_status_lookup` | Look up an HTTP status code: name, class, meaning, guidance, retryable/cacheable traits (unassigned codes explained too) |
+| `http_status_search` | Search HTTP status codes by keyword and/or class (1xx–5xx) |
 
-More tools land daily — an HTTP status code reference is next.
+More tools land daily — an IP and subnet calculator is next.
 
 ## Quick start
 

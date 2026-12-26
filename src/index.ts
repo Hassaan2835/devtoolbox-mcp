@@ -91,6 +91,14 @@ import {
   generateMarkdownTable,
   markdownTableFromDelimited,
 } from "./tools/markdown.js";
+import {
+  HTTP_STATUS_CATEGORIES,
+  HttpStatusError,
+  formatHttpStatusLookup,
+  formatHttpStatusSearch,
+  lookupHttpStatus,
+  searchHttpStatuses,
+} from "./tools/http-status.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -1214,6 +1222,78 @@ server.registerTool(
       };
     } catch (error) {
       return markdownError(error);
+    }
+  },
+);
+
+function httpStatusError(error: unknown) {
+  const text =
+    error instanceof HttpStatusError
+      ? error.message
+      : `HTTP status error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+server.registerTool(
+  "http_status_lookup",
+  {
+    title: "Look up HTTP status code",
+    description:
+      "Look up an HTTP status code (100-599): its name, class (1xx-5xx), what it means, practical guidance on when to send it or how a client should react, and whether it is retryable or cacheable by default. Unassigned codes are explained with their nearest assigned neighbours instead of erroring.",
+    inputSchema: {
+      code: z
+        .number()
+        .int()
+        .min(100)
+        .max(599)
+        .describe("The status code to look up, e.g. 404 or 503."),
+    },
+  },
+  async ({ code }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: formatHttpStatusLookup(lookupHttpStatus(code)) },
+        ],
+      };
+    } catch (error) {
+      return httpStatusError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "http_status_search",
+  {
+    title: "Search HTTP status codes",
+    description:
+      'Search the HTTP status code catalogue by keyword (every word must match, e.g. "permanent redirect" or "rate limit") and/or by class. With neither, lists every assigned code.',
+    inputSchema: {
+      query: z
+        .string()
+        .default("")
+        .describe('Keyword(s) to match against code, name and description, e.g. "timeout".'),
+      category: z
+        .enum([...HTTP_STATUS_CATEGORIES, "all"])
+        .default("all")
+        .describe(
+          "Limit to one class: informational (1xx), success (2xx), redirection (3xx), client-error (4xx) or server-error (5xx).",
+        ),
+    },
+  },
+  async ({ query, category }) => {
+    try {
+      const options = { query, category };
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: formatHttpStatusSearch(searchHttpStatuses(options), options),
+          },
+        ],
+      };
+    } catch (error) {
+      return httpStatusError(error);
     }
   },
 );
