@@ -1,10 +1,10 @@
 # DevToolbox MCP
 
-An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs, number tools, password tools, QR codes, Markdown tables, an HTTP status code reference and more.
+An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs, number tools, password tools, QR codes, Markdown tables, an HTTP status code reference, an IP and subnet calculator and more.
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 15 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 16 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -45,8 +45,10 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | `markdown_table_from_csv` | Convert pasted CSV/TSV/semicolon/pipe-delimited text into a Markdown table (quoted fields handled) |
 | `http_status_lookup` | Look up an HTTP status code: name, class, meaning, guidance, retryable/cacheable traits (unassigned codes explained too) |
 | `http_status_search` | Search HTTP status codes by keyword and/or class (1xx–5xx) |
+| `ip_subnet_calculate` | Subnet calculator for IPv4/IPv6 CIDR: network, broadcast/last, usable range, host counts, netmask/wildcard, private/public classification |
+| `ip_in_subnet` | Check whether an IPv4/IPv6 address falls inside a CIDR subnet |
 
-More tools land daily — an IP and subnet calculator is next.
+More tools land daily — a fake data generator is next.
 
 ## Quick start
 

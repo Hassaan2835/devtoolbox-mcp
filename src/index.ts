@@ -99,6 +99,13 @@ import {
   lookupHttpStatus,
   searchHttpStatuses,
 } from "./tools/http-status.js";
+import {
+  IpError,
+  calculateSubnet,
+  formatMembership,
+  formatSubnet,
+  ipInSubnet,
+} from "./tools/ip.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -1294,6 +1301,71 @@ server.registerTool(
       };
     } catch (error) {
       return httpStatusError(error);
+    }
+  },
+);
+
+function ipError(error: unknown) {
+  const text =
+    error instanceof IpError
+      ? error.message
+      : `IP error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+server.registerTool(
+  "ip_subnet_calculate",
+  {
+    title: "Calculate IP subnet",
+    description:
+      "Calculate the subnet for an IPv4 or IPv6 CIDR block: network address, broadcast (IPv4) or last address (IPv6), usable host range, total/usable address counts, netmask and wildcard mask (IPv4), binary form, and whether the address is private, loopback, link-local, multicast or public. A bare address is treated as a single host (/32 or /128).",
+    inputSchema: {
+      cidr: z
+        .string()
+        .describe(
+          'An address with prefix length, e.g. "192.168.1.10/24", "10.0.0.0/8" or "2001:db8::1/64". A plain address works too when netmask is given.',
+        ),
+      netmask: z
+        .string()
+        .optional()
+        .describe(
+          'IPv4 dotted netmask as an alternative to the /prefix, e.g. "255.255.255.0".',
+        ),
+    },
+  },
+  async ({ cidr, netmask }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: formatSubnet(calculateSubnet(cidr, { netmask })) },
+        ],
+      };
+    } catch (error) {
+      return ipError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "ip_in_subnet",
+  {
+    title: "Check IP in subnet",
+    description:
+      "Check whether an IPv4 or IPv6 address falls inside a CIDR subnet, and report the subnet's range and usable hosts.",
+    inputSchema: {
+      address: z.string().describe('The address to test, e.g. "192.168.1.50".'),
+      cidr: z.string().describe('The subnet to test against, e.g. "192.168.1.0/24".'),
+    },
+  },
+  async ({ address, cidr }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: formatMembership(ipInSubnet(address, cidr)) },
+        ],
+      };
+    } catch (error) {
+      return ipError(error);
     }
   },
 );
