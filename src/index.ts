@@ -106,6 +106,14 @@ import {
   formatSubnet,
   ipInSubnet,
 } from "./tools/ip.js";
+import {
+  FakeDataError,
+  formatFakeCompanies,
+  formatFakePeople,
+  generateFakeCompanies,
+  generateFakePeople,
+  generateLorem,
+} from "./tools/fake-data.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -1366,6 +1374,114 @@ server.registerTool(
       };
     } catch (error) {
       return ipError(error);
+    }
+  },
+);
+
+function fakeDataError(error: unknown) {
+  const text =
+    error instanceof FakeDataError
+      ? error.message
+      : `Fake data error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+const fakeCountSchema = z
+  .number()
+  .int()
+  .min(1)
+  .max(50)
+  .default(1)
+  .describe("How many records to generate (1-50).");
+const fakeSeedSchema = z
+  .number()
+  .int()
+  .optional()
+  .describe(
+    "Optional seed: the same seed always produces the same records, for reproducible tests and snapshots.",
+  );
+
+server.registerTool(
+  "fake_person",
+  {
+    title: "Generate fake people",
+    description:
+      "Generate invented people as JSON for tests, demos and seed data: name, username, email (example.* domains), fictional 555-01xx phone, date of birth, job title, company and address. Pass a seed for reproducible output.",
+    inputSchema: {
+      count: fakeCountSchema,
+      seed: fakeSeedSchema,
+    },
+  },
+  async ({ count, seed }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: formatFakePeople(generateFakePeople({ count, seed }), seed) },
+        ],
+      };
+    } catch (error) {
+      return fakeDataError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "fake_company",
+  {
+    title: "Generate fake companies",
+    description:
+      "Generate invented companies as JSON for tests, demos and seed data: name, industry, catchphrase, contact email (example.com), fictional phone, employee count, founded year, address and website. Pass a seed for reproducible output.",
+    inputSchema: {
+      count: fakeCountSchema,
+      seed: fakeSeedSchema,
+    },
+  },
+  async ({ count, seed }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: formatFakeCompanies(generateFakeCompanies({ count, seed }), seed) },
+        ],
+      };
+    } catch (error) {
+      return fakeDataError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "fake_lorem",
+  {
+    title: "Generate lorem ipsum",
+    description:
+      "Generate lorem ipsum placeholder text, starting with the classic 'Lorem ipsum dolor sit amet'. Pass a seed for reproducible output.",
+    inputSchema: {
+      paragraphs: z
+        .number()
+        .int()
+        .min(1)
+        .max(50)
+        .default(3)
+        .describe("How many paragraphs to generate (1-50)."),
+      sentencesPerParagraph: z
+        .number()
+        .int()
+        .min(1)
+        .max(20)
+        .default(5)
+        .describe("Sentences in each paragraph (1-20)."),
+      seed: fakeSeedSchema,
+    },
+  },
+  async ({ paragraphs, sentencesPerParagraph, seed }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: generateLorem({ paragraphs, sentencesPerParagraph, seed }) },
+        ],
+      };
+    } catch (error) {
+      return fakeDataError(error);
     }
   },
 );

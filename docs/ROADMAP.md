@@ -18,7 +18,7 @@ DevToolbox MCP is built in public over 30 days — one meaningful step per day.
 - [x] Day 14 — Markdown table generator
 - [x] Day 15 — HTTP status code reference
 - [x] Day 16 — IP and subnet calculator
-- [ ] Day 17 — Fake data generator
+- [x] Day 17 — Fake data generator
 - [ ] Day 18 — Unit conversion tools
 - [ ] Day 19 — MCP resources (tool catalog)
 - [ ] Day 20 — MCP prompt templates

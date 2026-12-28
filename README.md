@@ -1,10 +1,10 @@
 # DevToolbox MCP
 
-An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs, number tools, password tools, QR codes, Markdown tables, an HTTP status code reference, an IP and subnet calculator and more.
+An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs, number tools, password tools, QR codes, Markdown tables, an HTTP status code reference, an IP and subnet calculator, a fake data generator and more.
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 16 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 17 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -47,8 +47,11 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | `http_status_search` | Search HTTP status codes by keyword and/or class (1xx–5xx) |
 | `ip_subnet_calculate` | Subnet calculator for IPv4/IPv6 CIDR: network, broadcast/last, usable range, host counts, netmask/wildcard, private/public classification |
 | `ip_in_subnet` | Check whether an IPv4/IPv6 address falls inside a CIDR subnet |
+| `fake_person` | Generate invented people as JSON (example.* emails, fictional 555 phones; optional seed for reproducible output) |
+| `fake_company` | Generate invented companies as JSON (industry, catchphrase, contacts; optional seed) |
+| `fake_lorem` | Generate lorem ipsum placeholder text (paragraph/sentence counts, optional seed) |
 
-More tools land daily — a fake data generator is next.
+More tools land daily — unit conversion tools are next.
 
 ## Quick start
 
