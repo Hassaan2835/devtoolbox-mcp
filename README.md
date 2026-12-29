@@ -1,10 +1,10 @@
 # DevToolbox MCP
 
-An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs, number tools, password tools, QR codes, Markdown tables, an HTTP status code reference, an IP and subnet calculator, a fake data generator and more.
+An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the everyday developer utilities they usually have to guess at: JSON formatting, JWT decoding, hashing, UUIDs, cron expressions, regex testing, color conversion, text diffs, number tools, password tools, QR codes, Markdown tables, an HTTP status code reference, an IP and subnet calculator, a fake data generator, unit conversion and more.
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 17 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 18 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -50,8 +50,10 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | `fake_person` | Generate invented people as JSON (example.* emails, fictional 555 phones; optional seed for reproducible output) |
 | `fake_company` | Generate invented companies as JSON (industry, catchphrase, contacts; optional seed) |
 | `fake_lorem` | Generate lorem ipsum placeholder text (paragraph/sentence counts, optional seed) |
+| `unit_convert` | Convert between units of length, mass, volume, area, speed, temperature, time, pressure, energy, angle and data size (symbols or full names) |
+| `unit_list` | List every supported unit with symbols, names and aliases, optionally per category |
 
-More tools land daily — unit conversion tools are next.
+More tools land daily — MCP resources (tool catalog) are next.
 
 ## Quick start
 

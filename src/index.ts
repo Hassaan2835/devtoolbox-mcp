@@ -114,6 +114,14 @@ import {
   generateFakePeople,
   generateLorem,
 } from "./tools/fake-data.js";
+import {
+  UNIT_CATEGORIES,
+  UnitError,
+  convertUnit,
+  formatUnitConversion,
+  formatUnitListing,
+  listUnits,
+} from "./tools/unit.js";
 
 const server = new McpServer({
   name: "devtoolbox-mcp",
@@ -1484,6 +1492,69 @@ server.registerTool(
       return fakeDataError(error);
     }
   },
+);
+
+function unitError(error: unknown) {
+  const text =
+    error instanceof UnitError
+      ? error.message
+      : `Unit error: ${error instanceof Error ? error.message : String(error)}`;
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+server.registerTool(
+  "unit_convert",
+  {
+    title: "Convert units",
+    description:
+      "Convert a value between units of the same category: length, mass, volume, area, speed, temperature, time, pressure, energy, angle or data size. Symbols and full names both work (km, kilometres, lb, pounds, °C, fahrenheit, km/h, mph, GiB...). Use unit_list for the full catalogue. Temperature uses the proper offset, so 0 °C is 32 °F, not 0.",
+    inputSchema: {
+      value: z.number().describe("The value to convert, e.g. 100."),
+      from: z.string().describe('Unit to convert from, e.g. "km", "lb" or "celsius".'),
+      to: z.string().describe('Unit to convert to, e.g. "mi", "kg" or "fahrenheit".'),
+      precision: z
+        .number()
+        .int()
+        .min(0)
+        .max(15)
+        .optional()
+        .describe("Fixed decimal places for the result (0-15); omitted means a clean significant-figure rendering."),
+    },
+  },
+  async ({ value, from, to, precision }) => {
+    try {
+      return {
+        content: [
+          { type: "text" as const, text: formatUnitConversion(convertUnit(value, from, to), precision) },
+        ],
+      };
+    } catch (error) {
+      return unitError(error);
+    }
+  },
+);
+
+server.registerTool(
+  "unit_list",
+  {
+    title: "List supported units",
+    description:
+      "List the units unit_convert understands, with symbols, names and aliases, optionally for one category only.",
+    inputSchema: {
+      category: z
+        .enum([...UNIT_CATEGORIES, "all"])
+        .default("all")
+        .describe("Limit to one category, or all (default)."),
+    },
+  },
+  async ({ category }) => ({
+    content: [
+      {
+        type: "text" as const,
+        text: formatUnitListing(listUnits(category === "all" ? undefined : category)),
+      },
+    ],
+  }),
 );
 
 async function main(): Promise<void> {
