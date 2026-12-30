@@ -115,6 +115,11 @@ import {
   generateLorem,
 } from "./tools/fake-data.js";
 import {
+  ToolCatalogEntry,
+  categoryForTool,
+  registerCatalogResources,
+} from "./resources/catalog.js";
+import {
   UNIT_CATEGORIES,
   UnitError,
   convertUnit,
@@ -123,12 +128,37 @@ import {
   listUnits,
 } from "./tools/unit.js";
 
-const server = new McpServer({
-  name: "devtoolbox-mcp",
-  version: "0.1.0",
-});
+const SERVER_INFO = { name: "devtoolbox-mcp", version: "0.1.0" };
 
-server.registerTool(
+const server = new McpServer(SERVER_INFO);
+
+/**
+ * Every tool registered through here is also recorded for the catalog
+ * resources (devtoolbox://catalog and friends), so the catalog always
+ * matches the tools the server actually offers.
+ */
+const toolCatalog: ToolCatalogEntry[] = [];
+
+type ToolResult = {
+  content: { type: "text"; text: string }[];
+  isError?: boolean;
+};
+
+function registerTool<Args extends Record<string, z.ZodTypeAny>>(
+  name: string,
+  config: { title: string; description: string; inputSchema: Args },
+  handler: (args: z.output<z.ZodObject<Args>>) => ToolResult | Promise<ToolResult>,
+): void {
+  toolCatalog.push({
+    name,
+    title: config.title,
+    description: config.description,
+    category: categoryForTool(name),
+  });
+  server.registerTool(name, config, handler as never);
+}
+
+registerTool(
   "uuid_generate",
   {
     title: "Generate UUIDs",
@@ -148,7 +178,7 @@ server.registerTool(
   }),
 );
 
-server.registerTool(
+registerTool(
   "hash_text",
   {
     title: "Hash text",
@@ -175,7 +205,7 @@ function jsonError(error: unknown) {
   return { content: [{ type: "text" as const, text }], isError: true };
 }
 
-server.registerTool(
+registerTool(
   "json_format",
   {
     title: "Format JSON",
@@ -209,7 +239,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "json_validate",
   {
     title: "Validate JSON",
@@ -252,7 +282,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "json_minify",
   {
     title: "Minify JSON",
@@ -278,7 +308,7 @@ function encodingError(error: unknown) {
   return { content: [{ type: "text" as const, text }], isError: true };
 }
 
-server.registerTool(
+registerTool(
   "base64_encode",
   {
     title: "Base64 encode",
@@ -299,7 +329,7 @@ server.registerTool(
   }),
 );
 
-server.registerTool(
+registerTool(
   "base64_decode",
   {
     title: "Base64 decode",
@@ -318,7 +348,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "url_encode",
   {
     title: "URL encode",
@@ -345,7 +375,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "url_decode",
   {
     title: "URL decode",
@@ -389,7 +419,7 @@ function jwtError(error: unknown) {
   return { content: [{ type: "text" as const, text }], isError: true };
 }
 
-server.registerTool(
+registerTool(
   "jwt_decode",
   {
     title: "Decode JWT",
@@ -410,7 +440,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "jwt_inspect",
   {
     title: "Inspect JWT",
@@ -448,7 +478,7 @@ const timeZoneSchema = z
     'IANA timezone for display, and for reading date-times that carry no timezone, e.g. "Asia/Karachi".',
   );
 
-server.registerTool(
+registerTool(
   "date_now",
   {
     title: "Current date and time",
@@ -469,7 +499,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "timestamp_convert",
   {
     title: "Convert timestamp or date",
@@ -497,7 +527,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "date_add",
   {
     title: "Add to a date",
@@ -530,7 +560,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "date_diff",
   {
     title: "Difference between dates",
@@ -569,7 +599,7 @@ const cronExpressionSchema = z
     'A 5-field cron expression (minute hour day-of-month month day-of-week), e.g. "10 10 * * MON-FRI", or an alias such as "@daily". Month (JAN-DEC) and weekday (SUN-SAT) names, lists, ranges and steps are supported.',
   );
 
-server.registerTool(
+registerTool(
   "cron_explain",
   {
     title: "Explain cron expression",
@@ -592,7 +622,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "cron_next",
   {
     title: "Next cron runs",
@@ -654,7 +684,7 @@ const regexFlagsSchema = z
     'Any of i (ignore case), m (multiline anchors), s (dot matches newlines), u (Unicode). Matching is always global, so g is not needed.',
   );
 
-server.registerTool(
+registerTool(
   "regex_test",
   {
     title: "Test regular expression",
@@ -689,7 +719,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "regex_replace",
   {
     title: "Replace with regular expression",
@@ -736,7 +766,7 @@ const colorSchema = z
     'A color as hex ("#ff5733", "#f53", "#ff573380"), rgb(255, 87, 51), rgba(255, 87, 51, 0.5), hsl(11, 100%, 60%), hsla(11, 100%, 60%, 50%), or a basic CSS color name such as "teal".',
   );
 
-server.registerTool(
+registerTool(
   "color_convert",
   {
     title: "Convert color",
@@ -759,7 +789,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "color_palette",
   {
     title: "Color palette",
@@ -800,7 +830,7 @@ function textError(error: unknown) {
   return { content: [{ type: "text" as const, text }], isError: true };
 }
 
-server.registerTool(
+registerTool(
   "text_slugify",
   {
     title: "Slugify text",
@@ -842,7 +872,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "text_convert_case",
   {
     title: "Convert text case",
@@ -870,7 +900,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "text_word_count",
   {
     title: "Count words in text",
@@ -893,7 +923,7 @@ function diffError(error: unknown) {
   return { content: [{ type: "text" as const, text }], isError: true };
 }
 
-server.registerTool(
+registerTool(
   "text_diff",
   {
     title: "Diff two texts",
@@ -959,7 +989,7 @@ function numberError(error: unknown) {
   return { content: [{ type: "text" as const, text }], isError: true };
 }
 
-server.registerTool(
+registerTool(
   "number_convert_base",
   {
     title: "Convert number base",
@@ -988,7 +1018,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "number_format_bytes",
   {
     title: "Format byte size",
@@ -1012,7 +1042,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "number_parse_bytes",
   {
     title: "Parse byte size",
@@ -1041,7 +1071,7 @@ function passwordError(error: unknown) {
   return { content: [{ type: "text" as const, text }], isError: true };
 }
 
-server.registerTool(
+registerTool(
   "password_generate",
   {
     title: "Generate passwords",
@@ -1068,7 +1098,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "password_strength",
   {
     title: "Check password strength",
@@ -1097,7 +1127,7 @@ function qrCodeError(error: unknown) {
   return { content: [{ type: "text" as const, text }], isError: true };
 }
 
-server.registerTool(
+registerTool(
   "qr_generate",
   {
     title: "Generate QR code",
@@ -1167,7 +1197,7 @@ const padSchema = z
   .default(true)
   .describe("Pad cells so the raw Markdown columns line up.");
 
-server.registerTool(
+registerTool(
   "markdown_table",
   {
     title: "Generate Markdown table",
@@ -1203,7 +1233,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "markdown_table_from_csv",
   {
     title: "Markdown table from CSV",
@@ -1257,7 +1287,7 @@ function httpStatusError(error: unknown) {
   return { content: [{ type: "text" as const, text }], isError: true };
 }
 
-server.registerTool(
+registerTool(
   "http_status_lookup",
   {
     title: "Look up HTTP status code",
@@ -1285,7 +1315,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "http_status_search",
   {
     title: "Search HTTP status codes",
@@ -1329,7 +1359,7 @@ function ipError(error: unknown) {
   return { content: [{ type: "text" as const, text }], isError: true };
 }
 
-server.registerTool(
+registerTool(
   "ip_subnet_calculate",
   {
     title: "Calculate IP subnet",
@@ -1362,7 +1392,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "ip_in_subnet",
   {
     title: "Check IP in subnet",
@@ -1409,7 +1439,7 @@ const fakeSeedSchema = z
     "Optional seed: the same seed always produces the same records, for reproducible tests and snapshots.",
   );
 
-server.registerTool(
+registerTool(
   "fake_person",
   {
     title: "Generate fake people",
@@ -1433,7 +1463,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "fake_company",
   {
     title: "Generate fake companies",
@@ -1457,7 +1487,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "fake_lorem",
   {
     title: "Generate lorem ipsum",
@@ -1502,7 +1532,7 @@ function unitError(error: unknown) {
   return { content: [{ type: "text" as const, text }], isError: true };
 }
 
-server.registerTool(
+registerTool(
   "unit_convert",
   {
     title: "Convert units",
@@ -1534,7 +1564,7 @@ server.registerTool(
   },
 );
 
-server.registerTool(
+registerTool(
   "unit_list",
   {
     title: "List supported units",
@@ -1556,6 +1586,8 @@ server.registerTool(
     ],
   }),
 );
+
+registerCatalogResources(server, toolCatalog, SERVER_INFO);
 
 async function main(): Promise<void> {
   const transport = new StdioServerTransport();

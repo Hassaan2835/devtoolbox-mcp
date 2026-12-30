@@ -4,7 +4,7 @@ An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the ev
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 18 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 19 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -53,7 +53,19 @@ Every tool runs locally and offline. No API keys, no network calls, no telemetry
 | `unit_convert` | Convert between units of length, mass, volume, area, speed, temperature, time, pressure, energy, angle and data size (symbols or full names) |
 | `unit_list` | List every supported unit with symbols, names and aliases, optionally per category |
 
-More tools land daily — MCP resources (tool catalog) are next.
+## Resources
+
+Besides tools, the server exposes its own tool catalog as MCP resources, generated from the registered tools so it never goes stale:
+
+| Resource | Description |
+| --- | --- |
+| `devtoolbox://catalog` | All 42 tools with title, description and category, as JSON |
+| `devtoolbox://catalog/markdown` | The same catalog as a Markdown table, grouped by category |
+| `devtoolbox://server` | Server name, version, tool count and category list, as JSON |
+| `devtoolbox://tools/{name}` | One tool by name, e.g. `devtoolbox://tools/json_format` |
+| `devtoolbox://categories/{category}` | Tools in one category, e.g. `devtoolbox://categories/json` or `.../categories/date-time` |
+
+More lands daily — MCP prompt templates are next.
 
 ## Quick start
 
