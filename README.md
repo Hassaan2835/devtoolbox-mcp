@@ -4,7 +4,7 @@ An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the ev
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 19 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 20 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -61,11 +61,27 @@ Besides tools, the server exposes its own tool catalog as MCP resources, generat
 | --- | --- |
 | `devtoolbox://catalog` | All 42 tools with title, description and category, as JSON |
 | `devtoolbox://catalog/markdown` | The same catalog as a Markdown table, grouped by category |
-| `devtoolbox://server` | Server name, version, tool count and category list, as JSON |
+| `devtoolbox://server` | Server name, version, tool/prompt counts and category list, as JSON |
 | `devtoolbox://tools/{name}` | One tool by name, e.g. `devtoolbox://tools/json_format` |
 | `devtoolbox://categories/{category}` | Tools in one category, e.g. `devtoolbox://categories/json` or `.../categories/date-time` |
 
-More lands daily — MCP prompt templates are next.
+## Prompts
+
+Ready-made prompt templates (in clients that surface MCP prompts, e.g. as slash commands) that steer the assistant to the right tools and a useful answer shape:
+
+| Prompt | Description |
+| --- | --- |
+| `choose_devtoolbox_tool` | Pick the right DevToolbox tool(s) for a task from the catalog, then use them |
+| `debug_jwt` | Inspect a JWT and explain its claims, expiry and warnings (signature is not verified) |
+| `explain_cron_schedule` | Explain a cron expression and list its next runs in a timezone |
+| `debug_json_payload` | Validate/format a JSON payload and pinpoint any syntax error or structure mismatch |
+| `review_regex` | Test a regex against sample text and judge it against its goal |
+| `generate_test_data` | Generate reproducible fake people, companies or lorem ipsum (seed supported) |
+| `design_color_palette` | Build a palette around a base colour and assign roles to each colour |
+| `investigate_subnet` | Calculate a subnet's range/hosts and optionally check an address against it |
+| `compare_text_versions` | Diff two texts and summarise what actually changed beyond formatting |
+
+More lands daily — Streamable HTTP transport is next.
 
 ## Quick start
 

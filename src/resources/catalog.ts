@@ -180,6 +180,7 @@ export function registerCatalogResources(
   server: McpServer,
   entries: ToolCatalogEntry[],
   info: ServerInfo,
+  promptNames: string[] = [],
 ): void {
   server.registerResource(
     "tool-catalog",
@@ -227,6 +228,8 @@ export function registerCatalogResources(
       return jsonResource(uri.href, {
         ...info,
         toolCount: catalog.toolCount,
+        promptCount: promptNames.length,
+        prompts: promptNames,
         categories: catalog.categories.map((category) => ({
           name: category.name,
           slug: category.slug,

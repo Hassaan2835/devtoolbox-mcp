@@ -127,6 +127,10 @@ import {
   formatUnitListing,
   listUnits,
 } from "./tools/unit.js";
+import {
+  PROMPT_NAMES,
+  registerPromptTemplates,
+} from "./prompts/templates.js";
 
 const SERVER_INFO = { name: "devtoolbox-mcp", version: "0.1.0" };
 
@@ -1587,7 +1591,8 @@ registerTool(
   }),
 );
 
-registerCatalogResources(server, toolCatalog, SERVER_INFO);
+registerCatalogResources(server, toolCatalog, SERVER_INFO, PROMPT_NAMES);
+registerPromptTemplates(server);
 
 async function main(): Promise<void> {
   const transport = new StdioServerTransport();
