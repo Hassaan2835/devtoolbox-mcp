@@ -22,7 +22,7 @@ DevToolbox MCP is built in public over 30 days — one meaningful step per day.
 - [x] Day 18 — Unit conversion tools
 - [x] Day 19 — MCP resources (tool catalog)
 - [x] Day 20 — MCP prompt templates
-- [ ] Day 21 — Streamable HTTP transport
+- [x] Day 21 — Streamable HTTP transport
 - [ ] Day 22 — Configuration, environment variables and logging
 - [ ] Day 23 — Unit tests (Vitest)
 - [ ] Day 24 — Integration tests (stdio client)

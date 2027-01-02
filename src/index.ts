@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { createServer as createHttpServer } from "node:http";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { generateUuids } from "./tools/uuid.js";
 import { hashText } from "./tools/hash.js";
@@ -134,6 +137,12 @@ import {
 
 const SERVER_INFO = { name: "devtoolbox-mcp", version: "0.1.0" };
 
+/**
+ * Build a fresh MCP server with every tool, resource and prompt
+ * registered. A new instance is needed per HTTP session (and one for
+ * stdio), because an McpServer can only be connected to one transport.
+ */
+export function createDevToolboxServer(): McpServer {
 const server = new McpServer(SERVER_INFO);
 
 /**
@@ -1594,10 +1603,92 @@ registerTool(
 registerCatalogResources(server, toolCatalog, SERVER_INFO, PROMPT_NAMES);
 registerPromptTemplates(server);
 
-async function main(): Promise<void> {
+return server;
+}
+
+async function runStdio(): Promise<void> {
   const transport = new StdioServerTransport();
-  await server.connect(transport);
+  await createDevToolboxServer().connect(transport);
   console.error("devtoolbox-mcp running on stdio");
+}
+
+async function runHttp(port: number, host: string): Promise<void> {
+  const sessions = new Map<
+    string,
+    { server: McpServer; transport: StreamableHTTPServerTransport }
+  >();
+
+  const httpServer = createHttpServer(async (req, res) => {
+    const url = new URL(req.url ?? "/", `http://${req.headers.host ?? host}`);
+    if (url.pathname === "/health") {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ status: "ok", sessions: sessions.size }));
+      return;
+    }
+    if (url.pathname !== "/mcp") {
+      res.writeHead(404, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: "Not found. MCP endpoint is /mcp" }));
+      return;
+    }
+
+    const sessionId = req.headers["mcp-session-id"];
+    const existing =
+      typeof sessionId === "string" ? sessions.get(sessionId) : undefined;
+    if (existing) {
+      await existing.transport.handleRequest(req, res);
+      return;
+    }
+    if (sessionId) {
+      res.writeHead(404, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          error: { code: -32001, message: "Session not found" },
+          id: null,
+        }),
+      );
+      return;
+    }
+    if (req.method !== "POST") {
+      res.writeHead(400, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          error: { code: -32000, message: "No session ID; initialize first" },
+          id: null,
+        }),
+      );
+      return;
+    }
+
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => randomUUID(),
+      onsessioninitialized: (id) => {
+        sessions.set(id, { server, transport });
+      },
+    });
+    const server = createDevToolboxServer();
+    transport.onclose = () => {
+      if (transport.sessionId) sessions.delete(transport.sessionId);
+    };
+    await server.connect(transport);
+    await transport.handleRequest(req, res);
+  });
+
+  await new Promise<void>((resolve) => httpServer.listen(port, host, resolve));
+  console.error(`devtoolbox-mcp running on http://${host}:${port}/mcp`);
+}
+
+async function main(): Promise<void> {
+  const useHttp =
+    process.argv.includes("--http") || process.env.TRANSPORT === "http";
+  if (useHttp) {
+    const port = Number(process.env.PORT ?? 3000);
+    const host = process.env.HOST ?? "127.0.0.1";
+    await runHttp(port, host);
+  } else {
+    await runStdio();
+  }
 }
 
 main().catch((error) => {

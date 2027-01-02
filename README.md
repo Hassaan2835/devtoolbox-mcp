@@ -4,7 +4,7 @@ An [MCP](https://modelcontextprotocol.io) server that gives AI assistants the ev
 
 Every tool runs locally and offline. No API keys, no network calls, no telemetry.
 
-> **Status:** Day 20 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
+> **Status:** Day 21 of 30 — this project is being built in public, one roadmap day at a time. See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.
 
 ## Tools
 
@@ -81,7 +81,7 @@ Ready-made prompt templates (in clients that surface MCP prompts, e.g. as slash 
 | `investigate_subnet` | Calculate a subnet's range/hosts and optionally check an address against it |
 | `compare_text_versions` | Diff two texts and summarise what actually changed beyond formatting |
 
-More lands daily — Streamable HTTP transport is next.
+More lands daily — configuration, environment variables and logging are next.
 
 ## Quick start
 
@@ -95,7 +95,18 @@ npm run build
 npm start
 ```
 
-The server speaks MCP over stdio, so it is meant to be launched by an MCP client rather than run interactively.
+The server speaks MCP over stdio by default, so it is meant to be launched by an MCP client rather than run interactively.
+
+### Streamable HTTP
+
+To serve MCP over Streamable HTTP instead (stateful sessions, one server instance per session):
+
+```bash
+npm run build
+node dist/index.js --http        # or: TRANSPORT=http npm start
+```
+
+The MCP endpoint is `http://127.0.0.1:3000/mcp` and `GET /health` reports the live session count. Set `PORT` to change the port and `HOST` to change the bind address (localhost by default; only expose it beyond your machine behind your own auth/reverse proxy, as the tools themselves need no API keys).
 
 ### Claude Desktop
 
